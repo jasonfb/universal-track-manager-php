@@ -28,6 +28,6 @@ final class Browsers
     /** A request header as it is stored: valid UTF-8 that fits the column. */
     public static function normalize(string $userAgent): string
     {
-        return Browser::fit(str_replace("\0", '', mb_scrub($userAgent, 'UTF-8')));
+        return Text::clean($userAgent, 255);
     }
 }
