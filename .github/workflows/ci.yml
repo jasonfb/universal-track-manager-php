@@ -1,0 +1,117 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  sqlite:
+    name: PHP ${{ matrix.php }}, Laravel ${{ matrix.laravel }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.2', '8.3', '8.4', '8.5']
+        laravel: ['12', '13']
+        exclude:
+          - php: '8.2' # Laravel 13 needs PHP 8.3
+            laravel: '13'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: mbstring, pdo_sqlite
+          coverage: none
+      - name: Install dependencies
+        run: >
+          composer update --no-interaction --no-progress
+          --with="illuminate/database:^${{ matrix.laravel }}.0"
+          --with="illuminate/http:^${{ matrix.laravel }}.0"
+          --with="illuminate/support:^${{ matrix.laravel }}.0"
+      - run: composer test
+
+  mysql:
+    name: MySQL ${{ matrix.mysql }}, Laravel ${{ matrix.laravel }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        mysql: ['8.0', '8.4']
+        laravel: ['12', '13']
+    services:
+      mysql:
+        image: mysql:${{ matrix.mysql }}
+        env:
+          MYSQL_ROOT_PASSWORD: password
+          MYSQL_DATABASE: utm_test
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h127.0.0.1 -uroot -ppassword"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+    env:
+      UTM_TEST_DRIVER: mysql
+      UTM_TEST_HOST: 127.0.0.1
+      UTM_TEST_PORT: 3306
+      UTM_TEST_DATABASE: utm_test
+      UTM_TEST_USERNAME: root
+      UTM_TEST_PASSWORD: password
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, pdo_mysql
+          coverage: none
+      - name: Install dependencies
+        run: >
+          composer update --no-interaction --no-progress
+          --with="illuminate/database:^${{ matrix.laravel }}.0"
+          --with="illuminate/http:^${{ matrix.laravel }}.0"
+          --with="illuminate/support:^${{ matrix.laravel }}.0"
+      - run: vendor/bin/phpunit
+
+  postgres:
+    name: Postgres ${{ matrix.postgres }}, Laravel ${{ matrix.laravel }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        postgres: ['15', '17']
+        laravel: ['12', '13']
+    services:
+      postgres:
+        image: postgres:${{ matrix.postgres }}
+        env:
+          POSTGRES_PASSWORD: password
+          POSTGRES_DB: utm_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U postgres"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+    env:
+      UTM_TEST_DRIVER: pgsql
+      UTM_TEST_HOST: 127.0.0.1
+      UTM_TEST_PORT: 5432
+      UTM_TEST_DATABASE: utm_test
+      UTM_TEST_USERNAME: postgres
+      UTM_TEST_PASSWORD: password
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, pdo_pgsql
+          coverage: none
+      - name: Install dependencies
+        run: >
+          composer update --no-interaction --no-progress
+          --with="illuminate/database:^${{ matrix.laravel }}.0"
+          --with="illuminate/http:^${{ matrix.laravel }}.0"
+          --with="illuminate/support:^${{ matrix.laravel }}.0"
+      - run: vendor/bin/phpunit
