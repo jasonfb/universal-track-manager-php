@@ -7,12 +7,14 @@ namespace UniversalTrackManager;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use UniversalTrackManager\Models\Browser;
+use UniversalTrackManager\Models\Campaign;
 use UniversalTrackManager\Models\Visit;
 
 /**
  * Gives each request its visit. A session keeps one visit until the campaign
  * parameters, IP address, browser or external referrer change; the visit is
- * then replaced by a new one linked to the first.
+ * then replaced by a new one linked to the first, which keeps the campaign
+ * unless the request names another.
  */
 final class Tracker
 {
@@ -90,10 +92,24 @@ final class Tracker
             'original_visit_id' => $previous === null ? null : $previous->original_visit_id ?? $previous->id,
             'count' => $previous === null ? 1 : ($previous->count ?? 1) + 1,
             'ip_v4_address' => $this->ip($request),
-            'campaign_id' => $this->campaigns->findOrCreate($parameters)?->id,
+            'campaign_id' => $this->campaignFor($parameters, $previous)?->id,
             'browser_id' => $this->browsers->findOrCreate($request->userAgent())?->id,
             'referer' => $this->externalReferrer($request),
         ]);
+    }
+
+    /**
+     * A replacement visit keeps the previous campaign unless the request brings
+     * parameters of its own, so that a change of network or browser does not
+     * lose the attribution.
+     */
+    private function campaignFor(CampaignParameters $parameters, ?Visit $previous): ?Campaign
+    {
+        if ($this->settings->trackUtms && !$parameters->anyPresent() && $previous?->campaign !== null) {
+            return $previous->campaign;
+        }
+
+        return $this->campaigns->findOrCreate($parameters);
     }
 
     /** Records the page load. As in the gem, updated_at is left alone. */

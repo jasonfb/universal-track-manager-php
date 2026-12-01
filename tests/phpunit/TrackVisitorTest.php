@@ -145,6 +145,39 @@ class TrackVisitorTest extends TestCase
         $this->assertSame(2, Visit::query()->count());
     }
 
+    public function test_a_replacement_without_parameters_keeps_the_campaign(): void
+    {
+        $this->configure(['track_http_referrer' => true]);
+        $this->install();
+
+        $this->load(self::LANDING);
+        $campaign = $this->last()->campaign_id;
+        $this->load(ip: '5.6.7.8')->assertJson(['source' => 'ghi']);
+        $this->load(ip: '5.6.7.8', agent: 'Other');
+        $this->load('utm_source=', '5.6.7.8', 'Other', ['referer' => 'https://pay.test/return']);
+
+        $this->assertSame(array_fill(0, 4, $campaign), Visit::query()->orderBy('id')->pluck('campaign_id')->all());
+        $this->assertSame(1, Campaign::query()->count());
+    }
+
+    public function test_a_replacement_with_parameters_takes_the_new_campaign(): void
+    {
+        $this->install();
+
+        $this->load(self::LANDING);
+        $this->load('utm_source=new', '5.6.7.8');
+        $this->load(ip: '9.9.9.9')->assertJson(['source' => 'new']);
+    }
+
+    public function test_a_new_session_does_not_inherit_a_campaign(): void
+    {
+        $this->install();
+
+        $this->load(self::LANDING);
+        $this->flushSession();
+        $this->load()->assertJson(['source' => null]);
+    }
+
     public function test_a_different_browser_replaces_the_visit(): void
     {
         $this->install();

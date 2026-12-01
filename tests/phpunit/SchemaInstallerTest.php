@@ -24,6 +24,16 @@ class SchemaInstallerTest extends TestCase
         $this->assertTrue(Schema::hasIndex('visits', ['hmid']));
     }
 
+    public function test_new_tables_can_hold_the_longest_gem_values(): void
+    {
+        $this->install();
+        $value = str_repeat('é', 256);
+
+        DB::table('campaigns')->insert(['utm_source' => $value]);
+
+        $this->assertSame($value, DB::table('campaigns')->value('utm_source'));
+    }
+
     public function test_can_run_again_and_picks_up_new_columns(): void
     {
         $this->install();

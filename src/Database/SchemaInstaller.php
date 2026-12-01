@@ -145,7 +145,8 @@ final class SchemaInstaller
     {
         $columns = [];
         foreach ($this->settings->storedCampaignColumns() as $name) {
-            $columns[$name] = static fn (Blueprint $table) => $table->string($name, 255)->nullable();
+            // 256 as the gem's generator makes them, so its rows can be copied in.
+            $columns[$name] = static fn (Blueprint $table) => $table->string($name, 256)->nullable();
         }
 
         return [
