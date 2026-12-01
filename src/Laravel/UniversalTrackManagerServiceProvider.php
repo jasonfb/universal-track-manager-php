@@ -1,0 +1,39 @@
+<?php
+
+declare(strict_types=1);
+
+namespace UniversalTrackManager\Laravel;
+
+use Illuminate\Support\ServiceProvider;
+use UniversalTrackManager\Settings;
+
+final class UniversalTrackManagerServiceProvider extends ServiceProvider
+{
+    private const CONFIG = __DIR__ . '/../../config/universal-track-manager.php';
+
+    public function register(): void
+    {
+        $this->mergeConfigFrom(self::CONFIG, 'universal-track-manager');
+
+        $this->app->bind(Settings::class, static fn ($app): Settings => Settings::fromArray(
+            $app['config']->get('universal-track-manager', []),
+        ));
+    }
+
+    public function boot(): void
+    {
+        if (!$this->app->runningInConsole()) {
+            return;
+        }
+
+        $this->publishes(
+            [self::CONFIG => $this->app->configPath('universal-track-manager.php')],
+            'utm-config',
+        );
+
+        $this->publishesMigrations(
+            [__DIR__ . '/../../database/migrations' => $this->app->databasePath('migrations')],
+            'utm-migrations',
+        );
+    }
+}

@@ -5,12 +5,38 @@
     "license": "MIT",
     "require": {
         "php": "^8.2",
-        "ext-mbstring": "*"
+        "ext-mbstring": "*",
+        "illuminate/database": "^12.0|^13.0",
+        "illuminate/support": "^12.0|^13.0"
     },
     "autoload": {
-        "psr-4": { "UniversalTrackManager\\": "src/" }
+        "psr-4": {
+            "UniversalTrackManager\\": "src/"
+        }
     },
     "scripts": {
-        "test": "@php tests/run.php"
+        "test": [
+            "@php tests/run.php",
+            "phpunit"
+        ]
+    },
+    "require-dev": {
+        "orchestra/testbench": "^10.0|^11.0",
+        "phpunit/phpunit": "^11.5|^12.0"
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "UniversalTrackManager\\Tests\\": "tests/phpunit/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "UniversalTrackManager\\Laravel\\UniversalTrackManagerServiceProvider"
+            ]
+        }
+    },
+    "config": {
+        "sort-packages": true
     }
 }
