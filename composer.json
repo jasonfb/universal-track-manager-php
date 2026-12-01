@@ -1,0 +1,16 @@
+{
+    "name": "jasonfb/universal-track-manager",
+    "description": "Visitor and UTM tracking for PHP, database-compatible with the universal-track-manager Ruby gem.",
+    "type": "library",
+    "license": "MIT",
+    "require": {
+        "php": "^8.2",
+        "ext-mbstring": "*"
+    },
+    "autoload": {
+        "psr-4": { "UniversalTrackManager\\": "src/" }
+    },
+    "scripts": {
+        "test": "@php tests/run.php"
+    }
+}
