@@ -20,7 +20,7 @@ jobs:
           - php: '8.2' # Laravel 13 needs PHP 8.3
             laravel: '13'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: shivammathur/setup-php@v2
         with:
           php-version: ${{ matrix.php }}
@@ -61,7 +61,7 @@ jobs:
       UTM_TEST_USERNAME: root
       UTM_TEST_PASSWORD: password
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.3'
@@ -102,7 +102,7 @@ jobs:
       UTM_TEST_USERNAME: postgres
       UTM_TEST_PASSWORD: password
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.3'

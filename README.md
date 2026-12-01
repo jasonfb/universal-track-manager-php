@@ -17,12 +17,12 @@ Ruby gem, and can take over the gem's tables.
 
 ## Installation
 
-The package is not on Packagist yet. Until it is, point Composer at the
-repository (a local path here) in your application:
+The package is not on Packagist yet. Until it is, point Composer at this
+repository in your application:
 
 ```sh
-composer config repositories.utm path /path/to/UTM_composer
-composer require jasonfb/universal-track-manager:@dev
+composer config repositories.utm vcs https://github.com/jasonfb/universal-track-manager-php
+composer require jasonfb/universal-track-manager:dev-main
 ```
 
 Publish the config file and the migration:
